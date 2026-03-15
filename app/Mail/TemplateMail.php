@@ -2,16 +2,14 @@
 
 namespace App\Mail;
 
+use App\Models\EmailLog;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-
-use App\Models\EmailLog;
-use Illuminate\Mail\Mailables\Address;
 
 class TemplateMail extends Mailable implements ShouldQueue
 {
@@ -32,9 +30,15 @@ class TemplateMail extends Mailable implements ShouldQueue
             $from = new Address($template->from_email, $template->from_name ?? config('mail.from.name'));
         }
 
+        $cc = [];
+        if ($template && $template->cc_email) {
+            $cc = array_map('trim', explode(',', $template->cc_email));
+        }
+
         return new Envelope(
             from: $from,
             subject: $subject,
+            cc: $cc,
         );
     }
 
@@ -58,7 +62,7 @@ class TemplateMail extends Mailable implements ShouldQueue
         }
 
         foreach ($data as $key => $value) {
-            $text = str_replace('[' . $key . ']', $value, $text);
+            $text = str_replace('['.$key.']', $value, $text);
         }
 
         return $text;

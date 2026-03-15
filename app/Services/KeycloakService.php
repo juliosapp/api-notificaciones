@@ -11,10 +11,15 @@ use Illuminate\Support\Facades\Log;
 class KeycloakService
 {
     protected string $baseUrl;
+
     protected string $realm;
+
     protected string $clientId;
+
     protected array $algorithms;
+
     protected int $jwksCacheTtl;
+
     protected string $requiredRole;
 
     public function __construct()
@@ -40,9 +45,11 @@ class KeycloakService
             try {
                 $client = new Client(['timeout' => 10, 'verify' => false]);
                 $response = $client->get($this->getCertsUrl());
-                return json_decode((string) $response->getBody(), true);
-            } catch (\Exception $e) {
-                Log::error('Keycloak JWKS fetch failed: '.$e->getMessage());
+
+                return json_decode((string)$response->getBody(), true);
+            }
+            catch (\Exception $e) {
+                Log::error('Keycloak JWKS fetch failed: ' . $e->getMessage());
                 throw $e;
             }
         });
@@ -53,25 +60,28 @@ class KeycloakService
     public function decodeToken(string $token): object
     {
         $keys = $this->getJwks();
+
         return JWT::decode($token, $keys);
     }
 
     public function hasRequiredRole(object $decodedToken): bool
     {
-        $roleToFind = $this->requiredRole;
+        $requiredRole = $this->requiredRole;
+        $tokenData = json_decode(json_encode($decodedToken), true);
         
-        // 1. Check in Realm Roles
-        $realmRoles = $decodedToken->realm_access->roles ?? [];
-        if (in_array($roleToFind, $realmRoles)) {
+        // 1. Check in Realm Roles (Common for simple setups)
+        $realmRoles = $tokenData['realm_access']['roles'] ?? [];
+        if (in_array($requiredRole, $realmRoles)) {
             return true;
         }
 
-        // 2. Check in ALL Client Roles (resource_access)
-        // This handles cases where roles are assigned to specific clients (like in M2M)
-        $resourceAccess = (array)($decodedToken->resource_access ?? []);
-        foreach ($resourceAccess as $client) {
-            $clientRoles = $client->roles ?? [];
-            if (in_array($roleToFind, $clientRoles)) {
+        // 2. Check in specific Client Roles (agesol-api)
+        $resourceAccess = $tokenData['resource_access'] ?? [];
+        $agesolApi = $resourceAccess['agesol-api'] ?? null;
+        
+        if ($agesolApi) {
+            $roles = $agesolApi['roles'] ?? [];
+            if (in_array($requiredRole, $roles)) {
                 return true;
             }
         }
