@@ -35,11 +35,13 @@ class TemplateMail extends Mailable implements ShouldQueue
             $cc = array_map('trim', explode(',', $template->cc_email));
         }
 
-        return new Envelope(
+        return (new Envelope(
             from: $from,
             subject: $subject,
             cc: $cc,
-        );
+        ))->using(function ($message) {
+            $message->getHeaders()->addTextHeader('X-Email-Log-ID', $this->log->id);
+        });
     }
 
     public function content(): Content

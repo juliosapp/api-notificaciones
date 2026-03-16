@@ -15,6 +15,8 @@ class EmailLog extends Model
         'status',
         'error_message',
         'attempts',
+        'message_id',
+        'metadata',
     ];
 
     protected function casts(): array
