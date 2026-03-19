@@ -16,6 +16,7 @@ class EmailTemplate extends Model
         'from_name',
         'from_email',
         'cc_email',
+        'channels',
     ];
 
     public function logs(): HasMany

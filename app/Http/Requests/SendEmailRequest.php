@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SendEmailRequest extends FormRequest
@@ -21,6 +20,7 @@ class SendEmailRequest extends FormRequest
             'slug' => 'required|string|exists:email_templates,slug',
             'to' => 'required|email',
             'data' => 'nullable|array',
+            'app_slug' => 'required|string|exists:apps,slug',
         ];
     }
 }
