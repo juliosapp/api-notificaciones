@@ -10,6 +10,7 @@ class FcmToken extends Model
     protected $fillable = [
         'app_id',
         'user_email',
+        'device_id',
         'token',
     ];
 
